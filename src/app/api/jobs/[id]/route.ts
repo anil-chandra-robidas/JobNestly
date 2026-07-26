@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import db from '@/lib/db';
+import sql from '@/lib/db';
 
 export async function GET(
   request: Request,
@@ -7,15 +7,15 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const stmt = db.prepare('SELECT * FROM jobs WHERE id = ?');
-    const job = stmt.get(id);
+    const result = await sql`SELECT * FROM jobs WHERE id = ${id}`;
 
-    if (!job) {
+    if (result.rows.length === 0) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    return NextResponse.json(job);
+    return NextResponse.json(result.rows[0]);
   } catch (error) {
+    console.error('GET /api/jobs/[id] error:', error);
     return NextResponse.json({ error: 'Failed to fetch job' }, { status: 500 });
   }
 }
@@ -26,15 +26,15 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const stmt = db.prepare('DELETE FROM jobs WHERE id = ?');
-    const result = stmt.run(id);
+    const result = await sql`DELETE FROM jobs WHERE id = ${id} RETURNING id`;
 
-    if (result.changes === 0) {
+    if (result.rows.length === 0) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
     return NextResponse.json({ message: 'Job deleted' });
   } catch (error) {
+    console.error('DELETE /api/jobs/[id] error:', error);
     return NextResponse.json({ error: 'Failed to delete job' }, { status: 500 });
   }
 }

@@ -59,6 +59,7 @@ function getTheme(): Theme {
 
 export default function InnerLayout({ children, title, subtitle, theme: themeProp }: { children: React.ReactNode; title: string; subtitle?: string; theme?: Theme }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileHomeOpen, setMobileHomeOpen] = useState(false);
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
   const theme = themeProp || 'v1';
   const t = themes[theme];
@@ -345,7 +346,7 @@ export default function InnerLayout({ children, title, subtitle, theme: themePro
           </div>
         </section>
       ) : (
-        <section className={`relative py-20 bg-gradient-to-br from-purple-50 via-white to-green-50 overflow-hidden ${theme === 'v2' ? 'pt-28' : ''}`}>
+        <section className="relative py-20 bg-gradient-to-br from-purple-50 via-white to-green-50 overflow-hidden">
           {/* Decorative shapes */}
           <div className="absolute top-0 right-0 w-72 h-72 bg-[#5B4FD6]/5 rounded-full -translate-y-1/2 translate-x-1/3" />
           <div className="absolute bottom-0 left-0 w-56 h-56 bg-[#10B981]/5 rounded-full translate-y-1/2 -translate-x-1/4" />

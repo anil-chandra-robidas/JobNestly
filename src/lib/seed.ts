@@ -1,4 +1,4 @@
-import db from './db';
+import sql, { ensureTable } from './db';
 
 const seedJobs = [
   {
@@ -141,24 +141,19 @@ Responsibilities:
   },
 ];
 
-export function seedDatabase() {
-  const existingJobs = db.prepare('SELECT COUNT(*) as count FROM jobs').get() as { count: number };
+export async function seedDatabase() {
+  await ensureTable();
 
-  if (existingJobs.count === 0) {
-    const stmt = db.prepare(`
-      INSERT INTO jobs (title, company, location, type, salary, description, requirements, company_logo)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+  const { rows } = await sql`SELECT COUNT(*) as count FROM jobs`;
+  const count = parseInt(rows[0].count, 10);
 
-    const insertMany = db.transaction((jobs: typeof seedJobs) => {
-      for (const job of jobs) {
-        stmt.run(job.title, job.company, job.location, job.type, job.salary, job.description, job.requirements, job.company_logo);
-      }
-    });
-
-    insertMany(seedJobs);
+  if (count === 0) {
+    for (const job of seedJobs) {
+      await sql`
+        INSERT INTO jobs (title, company, location, type, salary, description, requirements, company_logo)
+        VALUES (${job.title}, ${job.company}, ${job.location}, ${job.type}, ${job.salary}, ${job.description}, ${job.requirements}, ${job.company_logo})
+      `;
+    }
     console.log('Database seeded with sample jobs!');
   }
 }
-
-seedDatabase();
